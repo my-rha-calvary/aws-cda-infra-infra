@@ -1,0 +1,2 @@
+backend_bucket = "remotestate-nonprod-infra-636603298779-ap-southeast-2-an"
+backend_key = "aws-digital-assistant-infra/dev/terraform.tfstate"
