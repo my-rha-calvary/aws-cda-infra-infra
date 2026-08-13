@@ -1,4 +1,5 @@
 # Default gitignore template
 __pycache__/
 terraform.tfstate
+terraform.tfstate.backup
 .terraform/

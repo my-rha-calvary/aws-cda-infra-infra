@@ -32,13 +32,14 @@ albs = {
   fe-alb = {
     scheme                           = "internal"
     tier                             = "fe"
+    iteration_number                 = "01"
     internal                         = true
     enable_cross_zone_load_balancing = true
 
     target_groups = {
       fe-portal = {
         port                 = 80
-        protocol             = "TCP"
+        protocol             = "HTTP"
         target_type          = "ip"
         deregistration_delay = 30
 
@@ -57,7 +58,7 @@ albs = {
 
       fe-notes = {
         port                 = 80
-        protocol             = "TCP"
+        protocol             = "HTTP"
         target_type          = "ip"
         deregistration_delay = 30
 
@@ -76,7 +77,7 @@ albs = {
 
       fe-chat = {
         port                 = 80
-        protocol             = "TCP"
+        protocol             = "HTTP"
         target_type          = "ip"
         deregistration_delay = 30
 
@@ -95,67 +96,191 @@ albs = {
     }
 
     listeners = {
-      tcp_80 = {
+      http_80 = {
         port     = 80
-        protocol = "TCP"
-        default_actions = {
-          default_action = {
-            type = "fixed-response"
-            fixed_response = {
-              content_type = "text/plain"
-              message_body = "404 - Domain/Host Not Found"
-              status_code  = "404"
+        protocol = "HTTP"
+        default_actions = [{
+          type = "fixed-response"
+          fixed_response = {
+            content_type = "text/plain"
+            message_body = "404 - Domain/Host Not Found"
+            status_code  = "404"
+            }
+          }]
+        }
+      }
+
+
+    listener_rules = {
+      fe_portal = {
+        listener_key = "http_80"
+        priority    = 10
+        actions = [{
+          type             = "forward"
+          target_group_key = "fe-portal"
+        }]
+        conditions = [{
+          host_header = {
+            values = ["portal-fe*.*", "cally.*"]
             }
           }
+        ]
+      }
+      fe_notes = {
+        listener_key = "http_80"
+        priority    = 20
+        actions = [{
+          type             = "forward"
+          target_group_key = "fe-notes"
+        }]
+        conditions = [{
+          host_header = {
+              values = ["notes-fe*.*"]
+            }
+          }
+        ]
+      }
+      fe_chat = {
+        listener_key = "http_80"
+        priority    = 30
+        actions = [{
+          type             = "forward"
+          target_group_key = "fe-chat"
+        }]
+        conditions = [{
+          host_header = {
+            values = ["chat-fe*.*"]
+            }
+          }
+        ]
+      }
+    }
+  }
+
+  be-alb = {
+    scheme                           = "internal"
+    tier                             = "be"
+    iteration_number                 = "01"
+    internal                         = true
+    enable_cross_zone_load_balancing = true
+
+    target_groups = {
+      be-portal = {
+        port                 = 80
+        protocol             = "HTTP"
+        target_type          = "ip"
+        deregistration_delay = 30
+
+        health_check = {
+          enabled             = true
+          healthy_threshold   = 2
+          unhealthy_threshold = 2
+          interval            = 30
+          timeout             = 5
+          protocol            = "HTTP"
+          port                = "traffic-port"
+          path                = "/"
+          matcher             = "200"
+        }
+      }
+
+      be-notes = {
+        port                 = 80
+        protocol             = "HTTP"
+        target_type          = "ip"
+        deregistration_delay = 30
+
+        health_check = {
+          enabled             = true
+          healthy_threshold   = 2
+          unhealthy_threshold = 2
+          interval            = 30
+          timeout             = 5
+          protocol            = "HTTP"
+          port                = "traffic-port"
+          path                = "/"
+          matcher             = "200"
+        }
+      }
+
+      be-chat = {
+        port                 = 80
+        protocol             = "HTTP"
+        target_type          = "ip"
+        deregistration_delay = 30
+
+        health_check = {
+          enabled             = true
+          healthy_threshold   = 2
+          unhealthy_threshold = 2
+          interval            = 30
+          timeout             = 5
+          protocol            = "HTTP"
+          port                = "traffic-port"
+          path                = "/"
+          matcher             = "200"
         }
       }
     }
 
+    listeners = {
+      http_80 = {
+        port     = 80
+        protocol = "HTTP"
+        default_actions = [{
+          type = "fixed-response"
+          fixed_response = {
+            content_type = "text/plain"
+            message_body = "404 - Domain/Host Not Found"
+            status_code  = "404"
+            }
+          }]
+        }
+      }
+
+
     listener_rules = {
-      portal_rule = {
-        listner_key = "tcp_80"
-        priority    = 1
-        actions = {
+      be_portal = {
+        listener_key = "http_80"
+        priority    = 10
+        actions = [{
           type             = "forward"
-          target_group_key = "fe-portal"
-        }
-        conditions = {
-          condition = {
-            host_pattern = {
-              values = ["portal-fe*"]
+          target_group_key = "be-portal"
+        }]
+        conditions = [{
+          host_header = {
+            values = ["portal-be*.*"]
             }
           }
-        }
+        ]
       }
-      notes_portal = {
-        listner_key = "tcp_80"
-        priority    = 1
-        actions = {
+      be_notes = {
+        listener_key = "http_80"
+        priority    = 20
+        actions = [{
           type             = "forward"
-          target_group_key = "fe-notes"
-        }
-        conditions = {
-          condition = {
-            host_pattern = {
-              values = ["notes-fe*"]
+          target_group_key = "be-notes"
+        }]
+        conditions = [{
+          host_header = {
+              values = ["notes-be*.*"]
             }
           }
-        }
+        ]
       }
-      chat_rule = {
-        listner_key = "tcp_80"
-        priority    = 1
-        actions = {
+      be_chat = {
+        listener_key = "http_80"
+        priority    = 30
+        actions = [{
           type             = "forward"
-          target_group_key = "fe-chat"
-        }
-        conditions = {
-          condition = {
-            host_pattern = {
-              values = ["chat-fe*"]
+          target_group_key = "be-chat"
+        }]
+        conditions = [{
+          host_header = {
+            values = ["chat-be*.*"]
             }
           }
-        }
+        ]
       }
     }
   }

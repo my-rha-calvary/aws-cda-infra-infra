@@ -5,7 +5,7 @@ locals {
   # Certificate ARN - use provided one or created one
   certificate_arn = var.alb_ssl_certificate_arn != null ? var.alb_ssl_certificate_arn : (length(module.certificate) > 0 ? module.certificate[0].automatic_dns_validation_records["automatic"].arn : null)
   fe_alb_dns = {
-    for k, alb in module.alb : k => alb
+    for k, alb in module.fe-alb : k => alb
     if strcontains(alb.load_balancer_dns_name, "fe") # return the dns name for FrontEnd ALB
   }
 }

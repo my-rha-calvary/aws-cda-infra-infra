@@ -6,10 +6,10 @@ variable "aws_region" {
   type        = string
   default     = "ap-southeast-2"
 }
-variable "workload_aws_account_id" {
-  description = "AWS Account ID for workload resources"
-  type        = string
-}
+# variable "workload_aws_account_id" {
+#   description = "AWS Account ID for workload resources"
+#   type        = string
+# }
 
 variable "networkedge_aws_account_id" {
   description = "AWS Account ID for network edge resources"
@@ -50,9 +50,10 @@ variable "albs" {
 
   type = map(object({
     tier                             = optional(string)
+    iteration_number                 = optional(string)
     scheme                           = string
     enable_cross_zone_load_balancing = optional(bool, false)
-    subnet_ids                       = list(string)
+    subnet_ids                       = optional(list(string))
 
     target_groups = map(object({
       port                 = number
@@ -77,7 +78,32 @@ variable "albs" {
     listeners = map(object({
       port     = number
       protocol = string
+      default_actions = list(object({
+        type = string
+      fixed_response = optional(object({
+        content_type = string
+        message_body = optional(string, null)
+        status_code  = string
+      }))
+
+      }))
     }))
+
+    # Listener Rules
+    listener_rules = optional(map(object({
+      listener_key = string
+      priority     = number
+      actions = list(object({
+        type             = string
+        target_group_key = optional(string, null)
+      }))
+      conditions = list(object({
+        host_header = optional(object({
+          values = list(string)
+        }))
+      }))
+    })), {})
+
   }))
 
   validation {
@@ -321,194 +347,194 @@ variable "notes_be_route53_public_hosted_zone_record_name" {
   default     = null
 }
 
-variable "internal_vpc_id" {
-  description = "VPC ID where EC2 instances will be created"
-  type        = string
-}
+# variable "internal_vpc_id" {
+#   description = "VPC ID where EC2 instances will be created"
+#   type        = string
+# }
 
-variable "auto_stop_start" {
-  description = "EC2 and RDS power-cycle schedule (required for compute resources)"
-  type        = string
-}
+# variable "auto_stop_start" {
+#   description = "EC2 and RDS power-cycle schedule (required for compute resources)"
+#   type        = string
+# }
 
-variable "auto_patching" {
-  description = "Whether the EC2 instance requires patching in-place or replacement (required for compute resources)"
-  type        = string
-}
+# variable "auto_patching" {
+#   description = "Whether the EC2 instance requires patching in-place or replacement (required for compute resources)"
+#   type        = string
+# }
 
-variable "auto_maintenancewindow" {
-  description = "Time that automated patches will be applied (required for compute resources, format: DDD:HH:MM-DDD:HH:MM)"
-  type        = string
-}
+# variable "auto_maintenancewindow" {
+#   description = "Time that automated patches will be applied (required for compute resources, format: DDD:HH:MM-DDD:HH:MM)"
+#   type        = string
+# }
 
-variable "auto_aws_backup" {
-  description = "Frequency of data backups (required for compute resources)"
-  type        = string
-}
+# variable "auto_aws_backup" {
+#   description = "Frequency of data backups (required for compute resources)"
+#   type        = string
+# }
 
-# Variables for Opensearch
+# # Variables for Opensearch
 
-variable "domain_name" {
-  description = "Name of the OpenSearch domain."
-  type        = string
-}
+# variable "domain_name" {
+#   description = "Name of the OpenSearch domain."
+#   type        = string
+# }
 
-variable "engine_version" {
-  description = "The version of OpenSearch to deploy."
-  type        = string
-  default     = "OpenSearch_2.13" # Recommended for latest k-NN vector search capabilities
-}
+# variable "engine_version" {
+#   description = "The version of OpenSearch to deploy."
+#   type        = string
+#   default     = "OpenSearch_2.13" # Recommended for latest k-NN vector search capabilities
+# }
 
-variable "instance_type" {
-  description = "Instance type for the OpenSearch data nodes."
-  type        = string
-  default     = "r6g.large.search" # Graviton instances offer better price/performance
-}
+# variable "instance_type" {
+#   description = "Instance type for the OpenSearch data nodes."
+#   type        = string
+#   default     = "r6g.large.search" # Graviton instances offer better price/performance
+# }
 
-variable "instance_count" {
-  description = "Number of data nodes in the cluster."
-  type        = number
-  default     = 3
-}
+# variable "instance_count" {
+#   description = "Number of data nodes in the cluster."
+#   type        = number
+#   default     = 3
+# }
 
-variable "dedicated_master_enabled" {
-  description = "Indicates whether dedicated master nodes are enabled for the cluster."
-  type        = bool
-  default     = true
-}
+# variable "dedicated_master_enabled" {
+#   description = "Indicates whether dedicated master nodes are enabled for the cluster."
+#   type        = bool
+#   default     = true
+# }
 
-variable "dedicated_master_count" {
-  description = "Number of dedicated master nodes in the cluster."
-  type        = number
-  default     = 3
-}
+# variable "dedicated_master_count" {
+#   description = "Number of dedicated master nodes in the cluster."
+#   type        = number
+#   default     = 3
+# }
 
-variable "dedicated_master_type" {
-  description = "Instance type of the dedicated master nodes."
-  type        = string
-  default     = "c6g.large.search"
-}
+# variable "dedicated_master_type" {
+#   description = "Instance type of the dedicated master nodes."
+#   type        = string
+#   default     = "c6g.large.search"
+# }
 
-variable "ebs_volume_size" {
-  description = "Size of EBS volumes attached to data nodes (in GiB)."
-  type        = number
-  default     = 100
-}
+# variable "ebs_volume_size" {
+#   description = "Size of EBS volumes attached to data nodes (in GiB)."
+#   type        = number
+#   default     = 100
+# }
 
-variable "subnet_ids" {
-  description = "List of VPC Subnet IDs for the OpenSearch endpoints. (Provide 1, 2, or 3 depending on AZ count)."
-  type        = list(string)
-}
+# variable "subnet_ids" {
+#   description = "List of VPC Subnet IDs for the OpenSearch endpoints. (Provide 1, 2, or 3 depending on AZ count)."
+#   type        = list(string)
+# }
 
-variable "security_group_ids" {
-  description = "List of VPC Security Group IDs to apply to the OpenSearch endpoints."
-  type        = list(string)
-}
+# variable "security_group_ids" {
+#   description = "List of VPC Security Group IDs to apply to the OpenSearch endpoints."
+#   type        = list(string)
+# }
 
-variable "master_user_arn" {
-  description = "The IAM User or Role ARN that will act as the master user for Fine-Grained Access Control."
-  type        = string
-}
+# variable "master_user_arn" {
+#   description = "The IAM User or Role ARN that will act as the master user for Fine-Grained Access Control."
+#   type        = string
+# }
 
-#### Other configuration that may be needed for a working infrastructure.
-variable "nlb_scheme" {
-  description = "NLB scheme (internet-facing or internal)"
-  type        = string
-  default     = "internal"
+# #### Other configuration that may be needed for a working infrastructure.
+# variable "nlb_scheme" {
+#   description = "NLB scheme (internet-facing or internal)"
+#   type        = string
+#   default     = "internal"
 
-  validation {
-    condition     = contains(["internet-facing", "internal"], var.nlb_scheme)
-    error_message = "NLB scheme must be either 'internet-facing' or 'internal'."
-  }
-}
+#   validation {
+#     condition     = contains(["internet-facing", "internal"], var.nlb_scheme)
+#     error_message = "NLB scheme must be either 'internet-facing' or 'internal'."
+#   }
+# }
 
-variable "nlb_target_port" {
-  description = "Target port for NLB target group"
-  type        = number
-  default     = 80
-}
+# variable "nlb_target_port" {
+#   description = "Target port for NLB target group"
+#   type        = number
+#   default     = 80
+# }
 
-variable "nlb_target_protocol" {
-  description = "Target protocol for NLB target group"
-  type        = string
-  default     = "HTTP"
+# variable "nlb_target_protocol" {
+#   description = "Target protocol for NLB target group"
+#   type        = string
+#   default     = "HTTP"
 
-  validation {
-    condition     = contains(["HTTP", "HTTPS"], var.nlb_target_protocol)
-    error_message = "Target protocol must be either 'HTTP' or 'HTTPS'."
-  }
-}
+#   validation {
+#     condition     = contains(["HTTP", "HTTPS"], var.nlb_target_protocol)
+#     error_message = "Target protocol must be either 'HTTP' or 'HTTPS'."
+#   }
+# }
 
-variable "nlb_health_check_path" {
-  description = "Health check path for NLB target group"
-  type        = string
-  default     = "/"
-}
+# variable "nlb_health_check_path" {
+#   description = "Health check path for NLB target group"
+#   type        = string
+#   default     = "/"
+# }
 
-## Lambda Variables
+# ## Lambda Variables
 
-variable "lambdas" {
-  type = map(object({
-    function_name                  = string
-    description                    = string
-    package_type                   = string
-    filename                       = optional(string)
-    image_uri                      = optional(string)
-    memory_size                    = number
-    timeout                        = number
-    architectures                  = list(string)
-    publish                        = bool
-    reserved_concurrent_executions = number
-    kms_key_arn                    = optional(string)
-    runtime                        = optional(string)
-    handler                        = optional(string)
-  }))
-}
+# variable "lambdas" {
+#   type = map(object({
+#     function_name                  = string
+#     description                    = string
+#     package_type                   = string
+#     filename                       = optional(string)
+#     image_uri                      = optional(string)
+#     memory_size                    = number
+#     timeout                        = number
+#     architectures                  = list(string)
+#     publish                        = bool
+#     reserved_concurrent_executions = number
+#     kms_key_arn                    = optional(string)
+#     runtime                        = optional(string)
+#     handler                        = optional(string)
+#   }))
+# }
 
-variable "cda_ecs_clusters" {
-  description = "Map of ECS clusters to create"
+# variable "cda_ecs_clusters" {
+#   description = "Map of ECS clusters to create"
 
-  type = map(object({
-    app_name                  = string
-    enable_container_insights = optional(bool, true)
-    log_retention_days        = optional(number, 365)
-    kms_key_alias             = optional(string, "ecs-encryption")
-  }))
+#   type = map(object({
+#     app_name                  = string
+#     enable_container_insights = optional(bool, true)
+#     log_retention_days        = optional(number, 365)
+#     kms_key_alias             = optional(string, "ecs-encryption")
+#   }))
 
-  default = {}
-}
+#   default = {}
+# }
 
-variable "cda_task_definitions" {
-  type = map(object({
-    component       = string
-    environment     = string
-    task_cpu        = number
-    task_memory     = number
-    container_image = string
-    container_port  = number
-  }))
-}
+# variable "cda_task_definitions" {
+#   type = map(object({
+#     component       = string
+#     environment     = string
+#     task_cpu        = number
+#     task_memory     = number
+#     container_image = string
+#     container_port  = number
+#   }))
+# }
 
-variable "cda_ecs_services" {
-  type = map(object({
-    component           = string
-    cluster_name        = string
-    desired_count       = number
-    task_definition_key = string
-    nlb_key             = string
-    target_group_key    = string
-    container_name      = string
-    container_port      = number
-    private_subnet_ids  = list(string)
-    security_group_ids  = list(string)
-  }))
-}
+# variable "cda_ecs_services" {
+#   type = map(object({
+#     component           = string
+#     cluster_name        = string
+#     desired_count       = number
+#     task_definition_key = string
+#     nlb_key             = string
+#     target_group_key    = string
+#     container_name      = string
+#     container_port      = number
+#     private_subnet_ids  = list(string)
+#     security_group_ids  = list(string)
+#   }))
+# }
 
-variable "load_balancers" {
-  type = list(object({
-    target_group_arn = string
-    container_name   = string
-    container_port   = number
-  }))
-  default = []
-}
+# variable "load_balancers" {
+#   type = list(object({
+#     target_group_arn = string
+#     container_name   = string
+#     container_port   = number
+#   }))
+#   default = []
+# }
