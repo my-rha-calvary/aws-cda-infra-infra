@@ -5,7 +5,7 @@ component        = "poc"
 application_name = "Digital Assistant POC"
 
 # Tagging
-cost_centre    = "J1176"
+cost_centre    = "J1172"
 slo            = "critical"
 tier           = "app"
 application_id = "Digital Assistant"
@@ -87,6 +87,25 @@ albs = {
       }
     }
   }
+}
 
-
+ecrs = {
+  notes-fe = {
+    app_component = "notes-fe"
+  }
+  chat-fe = {
+    app_component = "chat-fe"
+  }
+  portal-fe = {
+    app_component = "portal-fe"
+  }
+  notes-be = {
+    app_component = "notes-be"
+  }
+  chat-be = {
+    app_component = "chat-be"
+  }
+  portal-be = {
+    app_component = "portal-be"
+  }
 }

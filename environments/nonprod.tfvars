@@ -37,7 +37,7 @@ albs = {
     enable_cross_zone_load_balancing = true
 
     target_groups = {
-      fe-portal = {
+      portal-fe = {
         port                 = 80
         protocol             = "HTTP"
         target_type          = "ip"
@@ -56,7 +56,7 @@ albs = {
         }
       }
 
-      fe-notes = {
+      notes-fe = {
         port                 = 80
         protocol             = "HTTP"
         target_type          = "ip"
@@ -75,7 +75,7 @@ albs = {
         }
       }
 
-      fe-chat = {
+      chat-fe = {
         port                 = 80
         protocol             = "HTTP"
         target_type          = "ip"
@@ -112,12 +112,12 @@ albs = {
 
 
     listener_rules = {
-      fe_portal = {
+      portal-fe = {
         listener_key = "http_80"
         priority    = 10
         actions = [{
           type             = "forward"
-          target_group_key = "fe-portal"
+          target_group_key = "portal-fe"
         }]
         conditions = [{
           host_header = {
@@ -126,12 +126,12 @@ albs = {
           }
         ]
       }
-      fe_notes = {
+      notes-fe = {
         listener_key = "http_80"
         priority    = 20
         actions = [{
           type             = "forward"
-          target_group_key = "fe-notes"
+          target_group_key = "notes-fe"
         }]
         conditions = [{
           host_header = {
@@ -140,12 +140,12 @@ albs = {
           }
         ]
       }
-      fe_chat = {
+      chat-fe = {
         listener_key = "http_80"
         priority    = 30
         actions = [{
           type             = "forward"
-          target_group_key = "fe-chat"
+          target_group_key = "chat-fe"
         }]
         conditions = [{
           host_header = {
@@ -165,7 +165,7 @@ albs = {
     enable_cross_zone_load_balancing = true
 
     target_groups = {
-      be-portal = {
+      portal-be = {
         port                 = 80
         protocol             = "HTTP"
         target_type          = "ip"
@@ -184,7 +184,7 @@ albs = {
         }
       }
 
-      be-notes = {
+      notes-be = {
         port                 = 80
         protocol             = "HTTP"
         target_type          = "ip"
@@ -203,7 +203,7 @@ albs = {
         }
       }
 
-      be-chat = {
+      chat-be = {
         port                 = 80
         protocol             = "HTTP"
         target_type          = "ip"
@@ -240,12 +240,12 @@ albs = {
 
 
     listener_rules = {
-      be_portal = {
+      portal-be = {
         listener_key = "http_80"
         priority    = 10
         actions = [{
           type             = "forward"
-          target_group_key = "be-portal"
+          target_group_key = "portal-be"
         }]
         conditions = [{
           host_header = {
@@ -254,12 +254,12 @@ albs = {
           }
         ]
       }
-      be_notes = {
+      notes-be = {
         listener_key = "http_80"
         priority    = 20
         actions = [{
           type             = "forward"
-          target_group_key = "be-notes"
+          target_group_key = "notes-be"
         }]
         conditions = [{
           host_header = {
@@ -268,12 +268,12 @@ albs = {
           }
         ]
       }
-      be_chat = {
+      chat-be = {
         listener_key = "http_80"
         priority    = 30
         actions = [{
           type             = "forward"
-          target_group_key = "be-chat"
+          target_group_key = "chat-be"
         }]
         conditions = [{
           host_header = {
@@ -283,5 +283,98 @@ albs = {
         ]
       }
     }
+  }
+}
+
+cda_ecs_clusters = {
+  front-end = {
+    enable_container_insights = true
+    log_retention_days        = 365
+    kms_key_alias             = "ecs-encryption"
+  }
+}
+
+cda_task_definitions = {
+  notes-fe = {
+    component       = "notes-fe"
+    task_cpu        = 1024
+    task_memory     = 2048
+    # container_image = "636603298779.dkr.ecr.ap-southeast-2.amazonaws.com/cda-non-prod/cda-portal-fe:latest"
+    container_port  = 80
+    # environment     = "t"
+  }
+  portal-fe = {
+    component       = "portal-fe"
+    task_cpu        = 1024
+    task_memory     = 2048
+    # container_image = "636603298779.dkr.ecr.ap-southeast-2.amazonaws.com/cda-non-prod/cda-portal-fe:latest"
+    container_port  = 80
+    # environment     = "t"
+  }
+  chat-fe = {
+    component       = "chat-fe"
+    task_cpu        = 1024
+    task_memory     = 2048
+    # container_image = "636603298779.dkr.ecr.ap-southeast-2.amazonaws.com/cda-non-prod/cda-portal-fe:latest"
+    container_port  = 80
+    # environment     = "t"
+  }
+}
+
+cda_ecs_services = {
+  notes-fe = {
+    # component           = "notes-fe-01"
+    # desired_count       = 1
+    # cluster_name        = "cda-d-cluster"
+    # task_definition_key = "portal-fe-t-task-01"
+    # nlb_key             = "dev-prtl-fe"
+    # target_group_key    = "dev-prtl-fe"
+    container_name      = "portal-fe-t-task-01"
+    container_port      = 80
+    environment         = "t"
+    private_subnet_ids            = [
+      "subnet-0955fad783b1fa413"  # subnet-prv-digital-assistant-app-np-apse2-a # 10.246.42.0/24
+     ]
+
+    security_group_ids = [
+      "sg-0123456789abcdef"
+    ]
+  }
+  portal-fe = {
+    component           = "portal-fe-01"
+    desired_count       = 1
+    cluster_name        = "cda-d-cluster"
+    task_definition_key = "portal-fe-t-task-01"
+    nlb_key             = "dev-prtl-fe"
+    target_group_key    = "dev-prtl-fe"
+    container_name      = "portal-fe-t-task-01"
+    container_port      = 80
+    environment         = "t"
+    private_subnet_ids            = [
+      "subnet-0955fad783b1fa413"  # subnet-prv-digital-assistant-app-np-apse2-a # 10.246.42.0/24
+     ]
+
+    security_group_ids = [
+      "sg-0123456789abcdef"
+    ]
+
+  }
+  chat-fe = {
+    component           = "portal-fe-01"
+    desired_count       = 1
+    cluster_name        = "cda-d-cluster"
+    task_definition_key = "portal-fe-t-task-01"
+    nlb_key             = "dev-prtl-fe"
+    target_group_key    = "dev-prtl-fe"
+    container_name      = "portal-fe-t-task-01"
+    container_port      = 80
+    environment         = "t"
+    private_subnet_ids            = [
+      "subnet-0955fad783b1fa413"  # subnet-prv-digital-assistant-app-np-apse2-a # 10.246.42.0/24
+     ]
+
+    security_group_ids = [
+      "sg-0123456789abcdef"
+    ]
   }
 }

@@ -155,3 +155,29 @@ module "standard_tags_security_networkedge" {
     tier        = var.tier
   }
 }
+
+# Tags for security resources (IAM, KMS, Security Groups) - using workload provider
+module "standard_tags_containers" {
+  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=feat/containers"
+
+
+  resource_type        = "containers"
+  bus_cost_centre      = var.cost_centre
+  bus_application_name = var.application_name
+  ops_env              = var.environment
+
+  # Security resources typically don't have auto stop/start, patching, or backup
+  auto_stop_start        = null
+  auto_patching          = null
+  auto_maintenancewindow = null
+  auto_aws_backup        = null
+
+  # Optional management tags
+  managed_by_default   = var.managed_by_default
+  map_migrated_default = var.map_migrated
+
+  additional_tags = {
+    source_repo = var.source_repo
+    tier        = var.tier
+  }
+}

@@ -303,6 +303,14 @@ variable "cloudflare_pl" {
   default     = ["pl-080c3fdab6a42d749"]
 }
 
+## ECR Configuration
+variable "ecrs" {
+  description = "Network Load balancer configurations"
+
+  type = map(object({
+    app_component = string
+  }))
+}
 # Route53 and Certificate Variables
 
 variable "route53_public_hosted_zone_id" {
@@ -491,44 +499,44 @@ variable "notes_be_route53_public_hosted_zone_record_name" {
 #   }))
 # }
 
-# variable "cda_ecs_clusters" {
-#   description = "Map of ECS clusters to create"
+variable "cda_ecs_clusters" {
+  description = "Map of ECS clusters to create"
 
-#   type = map(object({
-#     app_name                  = string
-#     enable_container_insights = optional(bool, true)
-#     log_retention_days        = optional(number, 365)
-#     kms_key_alias             = optional(string, "ecs-encryption")
-#   }))
+  type = map(object({
+    app_name                  = optional(string, null)
+    enable_container_insights = optional(bool, true)
+    log_retention_days        = optional(number, 365)
+    kms_key_alias             = optional(string, "ecs-encryption")
+  }))
 
-#   default = {}
-# }
+  default = {}
+}
 
-# variable "cda_task_definitions" {
-#   type = map(object({
-#     component       = string
-#     environment     = string
-#     task_cpu        = number
-#     task_memory     = number
-#     container_image = string
-#     container_port  = number
-#   }))
-# }
+variable "cda_task_definitions" {
+  type = map(object({
+    component       = string
+    environment     = optional(string, null)
+    task_cpu        = number
+    task_memory     = number
+    container_image = optional(string, null)
+    container_port  = number
+  }))
+}
 
-# variable "cda_ecs_services" {
-#   type = map(object({
-#     component           = string
-#     cluster_name        = string
-#     desired_count       = number
-#     task_definition_key = string
-#     nlb_key             = string
-#     target_group_key    = string
-#     container_name      = string
-#     container_port      = number
-#     private_subnet_ids  = list(string)
-#     security_group_ids  = list(string)
-#   }))
-# }
+variable "cda_ecs_services" {
+  type = map(object({
+    # component           = string
+    # cluster_name        = string
+    #desired_count       = number
+    # task_definition_key = string
+    # nlb_key             = string
+    # target_group_key    = string
+    container_name      = string
+    container_port      = number
+    #private_subnet_ids  = list(string)
+    #security_group_ids  = list(string)
+  }))
+}
 
 # variable "load_balancers" {
 #   type = list(object({
