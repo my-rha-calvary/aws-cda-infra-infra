@@ -291,6 +291,13 @@ cda_ecs_clusters = {
     enable_container_insights = true
     log_retention_days        = 365
     kms_key_alias             = "ecs-encryption"
+    identifier                = "FE"
+  }
+  back-end = {
+    enable_container_insights = true
+    log_retention_days        = 365
+    kms_key_alias             = "ecs-encryption"
+    identifier                = "BE"
   }
 }
 
@@ -302,6 +309,7 @@ cda_task_definitions = {
     # container_image = "636603298779.dkr.ecr.ap-southeast-2.amazonaws.com/cda-non-prod/cda-portal-fe:latest"
     container_port  = 80
     # environment     = "t"
+    identifier      = "FE"
   }
   portal-fe = {
     component       = "portal-fe"
@@ -310,6 +318,7 @@ cda_task_definitions = {
     # container_image = "636603298779.dkr.ecr.ap-southeast-2.amazonaws.com/cda-non-prod/cda-portal-fe:latest"
     container_port  = 80
     # environment     = "t"
+    identifier      = "FE"
   }
   chat-fe = {
     component       = "chat-fe"
@@ -317,64 +326,55 @@ cda_task_definitions = {
     task_memory     = 2048
     # container_image = "636603298779.dkr.ecr.ap-southeast-2.amazonaws.com/cda-non-prod/cda-portal-fe:latest"
     container_port  = 80
+    identifier      = "FE"
+    # environment     = "t"
+  }
+  notes-be = {
+    component       = "notes-be"
+    task_cpu        = 1024
+    task_memory     = 2048
+    # container_image = "636603298779.dkr.ecr.ap-southeast-2.amazonaws.com/cda-non-prod/cda-portal-fe:latest"
+    container_port  = 80
+    # environment     = "t"
+    identifier      = "BE"
+  }
+  portal-be= {
+    component       = "portal-be"
+    task_cpu        = 1024
+    task_memory     = 2048
+    # container_image = "636603298779.dkr.ecr.ap-southeast-2.amazonaws.com/cda-non-prod/cda-portal-fe:latest"
+    container_port  = 80
+    # environment     = "t"
+    identifier      = "BE"
+  }
+  chat-be = {
+    component       = "chat-be"
+    task_cpu        = 1024
+    task_memory     = 2048
+    # container_image = "636603298779.dkr.ecr.ap-southeast-2.amazonaws.com/cda-non-prod/cda-portal-fe:latest"
+    container_port  = 80
+    identifier      = "BE"
     # environment     = "t"
   }
 }
 
 cda_ecs_services = {
   notes-fe = {
-    # component           = "notes-fe-01"
-    # desired_count       = 1
-    # cluster_name        = "cda-d-cluster"
-    # task_definition_key = "portal-fe-t-task-01"
-    # nlb_key             = "dev-prtl-fe"
-    # target_group_key    = "dev-prtl-fe"
-    container_name      = "portal-fe-t-task-01"
     container_port      = 80
-    environment         = "t"
-    private_subnet_ids            = [
-      "subnet-0955fad783b1fa413"  # subnet-prv-digital-assistant-app-np-apse2-a # 10.246.42.0/24
-     ]
-
-    security_group_ids = [
-      "sg-0123456789abcdef"
-    ]
   }
   portal-fe = {
-    component           = "portal-fe-01"
-    desired_count       = 1
-    cluster_name        = "cda-d-cluster"
-    task_definition_key = "portal-fe-t-task-01"
-    nlb_key             = "dev-prtl-fe"
-    target_group_key    = "dev-prtl-fe"
-    container_name      = "portal-fe-t-task-01"
     container_port      = 80
-    environment         = "t"
-    private_subnet_ids            = [
-      "subnet-0955fad783b1fa413"  # subnet-prv-digital-assistant-app-np-apse2-a # 10.246.42.0/24
-     ]
-
-    security_group_ids = [
-      "sg-0123456789abcdef"
-    ]
-
   }
   chat-fe = {
-    component           = "portal-fe-01"
-    desired_count       = 1
-    cluster_name        = "cda-d-cluster"
-    task_definition_key = "portal-fe-t-task-01"
-    nlb_key             = "dev-prtl-fe"
-    target_group_key    = "dev-prtl-fe"
-    container_name      = "portal-fe-t-task-01"
     container_port      = 80
-    environment         = "t"
-    private_subnet_ids            = [
-      "subnet-0955fad783b1fa413"  # subnet-prv-digital-assistant-app-np-apse2-a # 10.246.42.0/24
-     ]
-
-    security_group_ids = [
-      "sg-0123456789abcdef"
-    ]
+  }
+  notes-be = {
+    container_port      = 80
+  }
+  portal-be = {
+    container_port      = 80
+  }
+  chat-be = {
+    container_port      = 80
   }
 }

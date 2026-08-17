@@ -1,0 +1,49 @@
+name: Bootstrap Pipelien
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy to ${{ matrix.environment }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      max-parallel: 1
+      matrix:
+        environment: [nonprod, prod]
+
+    environment: ${{ matrix.environment }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@
+
+        #TODO
+        # TOFU PLAN , DEPLOY module.ecr
+        # Add the AWS account as Github Variables  for both non prod and prod to automate the get-login-password (if not there)
+        # Once, deployed, login to ECR and push v1. of the image.
+        # tofu apply -var-file="environments/common.tfvars" -var-file="environments/nonprod.tfvars" -target=module.ecr < this will only create the repositories
+        # export AWS_REGION=ap-southeast-2
+        # export AWS_ACCOUNT_ID=<get the account ID where wer are deploying>
+        # aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+        # ecr repo list: portal-fe, notes-fe, chat-fe, portal-be, notes-be, chat-be
+        # docker build -t chat-fe .
+        # docker build -t chat-be .
+        # docker build -t notes-fe .
+        # docker build -t notes-be .
+        # docker build -t portal-fe .
+        # docker build -t portal-be .
+        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/chat-fe:latest
+        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/chat-be:latest
+        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/notes-fe:latest
+        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/notes-be:latest
+        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/portal-fe:latest
+        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/portal-be:latest
+
+
+      - name: Multi-Env Deployment Execution
+        run: |
+          echo "Executing deployment pipeline"
+          echo "Current Target Environment: ${{ matrix.environment }}"
+          echo "Deployment initiated successfully!"

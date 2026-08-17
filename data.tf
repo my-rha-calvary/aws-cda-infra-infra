@@ -8,22 +8,22 @@ data "aws_ssm_parameter" "vpc_id" {
 
 data "aws_ssm_parameter" "app_subnet_a_id" {
   # name = var.environment == "nonprod" ? "/accelerator/network/vpc/vpc-s-infra-${var.environment}-apse2//subnet-prv-${var.account_name}-app-np-apse2-a/id" : "/accelerator/network/vpc/vpc-s-infra-${var.environment}-apse2/subnet/subnet-prv-${var.account_name}-app-prod-apse2-a/id"
-  name = "/accelerator/network/vpc/Sandbox-Template/subnet/public-subnet-a/id"
+  name = "/accelerator/network/vpc/Sandbox-Template/subnet/private-subnet-a/id"
 }
 
 data "aws_ssm_parameter" "app_subnet_b_id" {
   # name = var.environment == "nonprod" ? "/accelerator/network/vpc/vpc-s-infra-${var.environment}-apse2/subnet/subnet-prv-${var.account_name}-app-np-apse2-b/id" : "/accelerator/network/vpc/vpc-s-infra-${var.environment}-apse2/subnet/subnet-prv-${var.account_name}-app-prod-apse2-b/id"
-  name = "/accelerator/network/vpc/Sandbox-Template/subnet/public-subnet-b/id"
+  name = "/accelerator/network/vpc/Sandbox-Template/subnet/private-subnet-b/id"
 }
 
 data "aws_ssm_parameter" "app_subnet_a_cidr" {
   # name = var.environment == "nonprod" ? "/accelerator/network/vpc/vpc-s-infra-${var.environment}-apse2/subnet/subnet-prv-${var.account_name}-app-np-apse2-a/cidr/ipv4" : "/accelerator/network/vpc/vpc-s-infra-${var.environment}-apse2/subnet/subnet-prv-${var.account_name}-app-prod-apse2-a/cidr/ipv4"
-  name = "/accelerator/network/vpc/Sandbox-Template/subnet/public-subnet-a/cidr/ipv4"
+  name = "/accelerator/network/vpc/Sandbox-Template/subnet/private-subnet-a/cidr/ipv4"
 }
 
 data "aws_ssm_parameter" "app_subnet_b_cidr" {
   # name = var.environment == "nonprod" ? "/accelerator/network/vpc/vpc-s-infra-${var.environment}-apse2/subnet/subnet-prv-${var.account_name}-app-np-apse2-b/cidr/ipv4" : "/accelerator/network/vpc/vpc-s-infra-${var.environment}-apse2/subnet/subnet-prv-${var.account_name}-app-prod-apse2-b/cidr/ipv4"
-  name = "/accelerator/network/vpc/Sandbox-Template/subnet/public-subnet-b/cidr/ipv4"
+  name = "/accelerator/network/vpc/Sandbox-Template/subnet/private-subnet-b/cidr/ipv4"
 }
 
 data "aws_ssm_parameter" "data_subnet_a_id" {

@@ -507,6 +507,7 @@ variable "cda_ecs_clusters" {
     enable_container_insights = optional(bool, true)
     log_retention_days        = optional(number, 365)
     kms_key_alias             = optional(string, "ecs-encryption")
+    identifier                = optional(string, null)
   }))
 
   default = {}
@@ -520,6 +521,8 @@ variable "cda_task_definitions" {
     task_memory     = number
     container_image = optional(string, null)
     container_port  = number
+    identifier      = optional(string, null)
+
   }))
 }
 
@@ -531,7 +534,7 @@ variable "cda_ecs_services" {
     # task_definition_key = string
     # nlb_key             = string
     # target_group_key    = string
-    container_name      = string
+    # container_name      = string
     container_port      = number
     #private_subnet_ids  = list(string)
     #security_group_ids  = list(string)

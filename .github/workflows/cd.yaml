@@ -23,5 +23,5 @@ jobs:
       - name: Multi-Env Deployment Execution
         run: |
           echo "Executing deployment pipeline"
-          echo "Current Target Environment: ${{{{ matrix.environment }}}}"
+          echo "Current Target Environment: ${{ matrix.environment }}"
           echo "Deployment initiated successfully!"
