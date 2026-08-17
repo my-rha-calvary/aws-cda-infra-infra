@@ -1,49 +1,114 @@
-name: Bootstrap Pipelien
+name: Bootstrap Pipeline
 
 on:
   workflow_dispatch:
+    inputs:
+      target_depl_env:
+        description: 'Select environment to run (or "all")'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - all
+          - dev
+          - sit
+          - uat
+          - prod
 
 jobs:
   deploy:
-    name: Deploy to ${{ matrix.environment }}
+    name: Bootstrap Digital Assistant AWS Account
     runs-on: ubuntu-latest
 
     strategy:
       max-parallel: 1
       matrix:
-        environment: [nonprod, prod]
+        include:
+          - target_env: dev
+            aws_role: secrets.AWS_ROLE_ARN_NONPROD
+          - target_env: sit
+            aws_role: secrets.AWS_ROLE_ARN_NONPROD
+          - target_env: uat
+            aws_role: secrets.AWS_ROLE_ARN_UAT
+          - target_env: prod
+            aws_role: secrets.AWS_ROLE_ARN_PROD
 
-    environment: ${{ matrix.environment }}
+    environment: ${{ matrix.target_env }}
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@
+      - name: Generate GitHub App Token
+        id: generate-token
+        uses: actions/create-github-app-token@v3.2.0
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: calvarycare
 
-        #TODO
-        # TOFU PLAN , DEPLOY module.ecr
-        # Add the AWS account as Github Variables  for both non prod and prod to automate the get-login-password (if not there)
-        # Once, deployed, login to ECR and push v1. of the image.
-        # tofu apply -var-file="environments/common.tfvars" -var-file="environments/nonprod.tfvars" -target=module.ecr < this will only create the repositories
-        # export AWS_REGION=ap-southeast-2
-        # export AWS_ACCOUNT_ID=<get the account ID where wer are deploying>
-        # aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
-        # ecr repo list: portal-fe, notes-fe, chat-fe, portal-be, notes-be, chat-be
-        # docker build -t chat-fe .
-        # docker build -t chat-be .
-        # docker build -t notes-fe .
-        # docker build -t notes-be .
-        # docker build -t portal-fe .
-        # docker build -t portal-be .
-        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/chat-fe:latest
-        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/chat-be:latest
-        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/notes-fe:latest
-        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/notes-be:latest
-        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/portal-fe:latest
-        # docker push $AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/cda/portal-be:latest
-
-
-      - name: Multi-Env Deployment Execution
+      - name: Configure git for private modules (SSH → HTTPS)
         run: |
-          echo "Executing deployment pipeline"
-          echo "Current Target Environment: ${{ matrix.environment }}"
-          echo "Deployment initiated successfully!"
+          TOKEN="${{ steps.generate-token.outputs.token }}"
+          # Rewrite plain https (already had this)
+          git config --global url."https://${TOKEN}:@github.com/".insteadOf "https://github.com/"
+          # Rewrite scp-like SSH form used by your modules: git@github.com:<org>/<repo>.git
+          git config --global url."https://${TOKEN}:@github.com/".insteadOf "git@github.com:"
+          git config --global protocol.version 2
+
+      - name: Extend Git credentials
+        uses: de-vri-es/setup-git-credentials@v2.2.0
+        with:
+          credentials: https://user:${{ steps.generate-token.outputs.token }}@github.com
+
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          token: ${{ steps.generate-token.outputs.token }}
+          ref: ${{ github.event.inputs.branch || github.ref }}
+
+      - name: Setup Environment
+        uses: ./.github/actions/setup-environment
+        with:
+          aws-region: ap-southeast-2
+          aws-role-arn: ${{ secrets[matrix.aws_role] }}
+          aws-role-networkedge-arn: ${{ secrets.AWS_ROLE_ARN_NETWORKEDGE}}
+          tofu-version: "1.10.5"
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2.1.6
+
+      - name: Get commit hash
+        id: get-commit-hash
+        run: echo "::set-output name=commit-hash::$(git rev-parse --short HEAD)"
+
+      - name: Build, tag, and push the image to Amazon ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          APPS: chat-fe chat-be notes-fe notes-be portal-fe portal-be
+        run: |
+         for app in $APPS; do
+            IMAGE="$ECR_REGISTRY/cda/$app:latest"
+            docker build --no-cache -t "$IMAGE" .
+            docker push "$IMAGE"
+            echo "image=$IMAGE" >> $GITHUB_OUTPUT
+
+      - name: OpenTofu Init
+        run: tofu init -backend-config=environments/config.${{ matrix.target_env }}.tfbackend
+
+      - name: OpenTofu Validate
+        run: tofu validate
+
+      - name: OpenTofu Plan
+        env:
+          TF_VAR_workload_aws_account_id: ${{ vars.AWS_ACCOUNT_ID_NONHEALTH_NONPROD }}
+          TF_VAR_networkedge_aws_account_id: ${{ vars.AWS_ACCOUNT_ID_NETWORK_EDGE }}
+          TF_VAR_aws_region: ${{ vars.AWS_REGION_SYD }}
+        run: tofu plan -input=false -var-file="environments/common.tfvars" -var-file="environments/${{ matrix.target_env }}.tfvars" -target=module.ecr
+
+      - name: OpenTofu Apply
+        if: ${{ github.event.inputs.target_depl_env == 'all' || matrix.target_env == github.event.inputs.target_depl_env }}
+        env:
+          TF_VAR_workload_aws_account_id: ${{ vars.AWS_ACCOUNT_ID_NONHEALTH_NONPROD }}
+          TF_VAR_networkedge_aws_account_id: ${{ vars.AWS_ACCOUNT_ID_NETWORK_EDGE }}
+          TF_VAR_aws_region: ${{ vars.AWS_REGION_SYD }}
+        run: tofu apply -auto-approve -var-file="environments/common.tfvars" -var-file="environments/${{ matrix.target_env }}.tfvars" -target=module.ecr
