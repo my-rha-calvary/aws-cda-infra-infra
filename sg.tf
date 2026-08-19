@@ -144,7 +144,6 @@ module "security_groups_fe_ecs" {
           }
         }
       )
-
       # Egress rules for ECS
       egress_rules = {
         all_outbound = {
@@ -182,6 +181,44 @@ module "security_groups_be_ecs" {
             protocol                 = "tcp"
             source_security_group_id =  "${module.security_groups_be_alb.security_group_ids["be_alb"]}"
             description              = "Ingress ${var.app_name} ECS"
+          }
+        }
+      )
+
+      # Egress rules for ECS
+      egress_rules = {
+        all_outbound = {
+          from_port   = 0
+          to_port     = 0
+          protocol    = "-1"
+          cidr_blocks = ["0.0.0.0/0"]
+          description = "Allow all egress"
+        }
+      }
+    }
+  }
+}
+
+
+module "security_groups_opensearch" {
+  source = "git::git@github.com:calvarycare/aws-tofu-module-sg.git?ref=v1.0.1"
+
+  app_name    = var.app_name
+  environment = var.environment
+  vpc_id      = local.vpc_id
+
+  security_groups = {
+    es = {
+      description = "Security group for ${var.app_name} Opensearch"
+
+      ingress_rules = merge(
+        {
+          http = {
+            from_port                = 443
+            to_port                  = 443
+            protocol                 = "tcp"
+            source_security_group_id =  "${module.security_groups_be_ecs.security_group_ids["be_ecs"]}"
+            description              = "Ingress ${var.app_name} Opensearch"
           }
         }
       )

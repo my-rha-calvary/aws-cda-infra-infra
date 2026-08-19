@@ -158,7 +158,7 @@ module "standard_tags_security_networkedge" {
 
 # Tags for security resources (IAM, KMS, Security Groups) - using workload provider
 module "standard_tags_containers" {
-  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=feat/containers"
+  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.1.0"
 
 
   resource_type        = "containers"

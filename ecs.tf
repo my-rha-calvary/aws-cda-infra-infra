@@ -18,7 +18,7 @@ module "cda_ecs_clusters" {
 module "cda_task_definitions" {
   for_each = var.cda_task_definitions
 
-  source = "git::git@github.com:calvarycare/aws-tofu-module-ecs-task-definition.git?ref=feat/enable-efs"
+  source = "git::git@github.com:calvarycare/aws-tofu-module-ecs-task-definition.git?ref=v1.2.0"
 
   app_name         = var.app_name
   environment      = var.environment_code

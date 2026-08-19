@@ -16,9 +16,11 @@ desired_count  = 1
 image_version  = "v1"
 
 # Opensearch
-instance_count = 1
+engine_version = "OpenSearch_3.5"
+instance_type = "r6g.large.search"
+ebs_volume_size = "100"
 
-
+# ALB
 albs = {
   fe-alb = {
     scheme                           = "internal"

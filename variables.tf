@@ -189,8 +189,8 @@ variable "environment_code" {
   type        = string
 
   validation {
-    condition     = contains(["n", "p", "c", "i", "t"], var.environment_code)
-    error_message = "Environment code must be either 'n' (nonprod), 'p' (prod), 'c' (Corporate Services), 'i' (Infrastructure), or 't' (Test). Case sensitive."
+    condition     = contains(["n", "p", "c", "i", "t", "d"], var.environment_code)
+    error_message = "Environment code must be either 'd' (dev), 'n' (nonprod), 'p' (prod), 'c' (Corporate Services), 'i' (Infrastructure), or 't' (Test). Case sensitive."
   }
 }
 
@@ -549,3 +549,27 @@ variable "cda_ecs_services" {
 #   }))
 #   default = []
 # }
+
+# Opensearch
+variable "domain_name" {
+  description = "The Opensearch domain name"
+  type        = string
+}
+
+variable "engine_version" {
+  description = "The version of OpenSearch to deploy."
+  type        = string
+  default     = "OpenSearch_3.5" # Recommended for latest k-NN vector search capabilities
+}
+
+variable "instance_type" {
+  description = "Instance type for the OpenSearch data nodes."
+  type        = string
+  default     = "r6g.large.search" # Graviton instances offer better price/performance
+}
+
+variable "ebs_volume_size" {
+  description = "Size of EBS volumes attached to data nodes (in GiB)."
+  type        = number
+  default     = 100
+}

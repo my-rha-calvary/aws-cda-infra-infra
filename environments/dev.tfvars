@@ -1,6 +1,6 @@
 aws_region       = "ap-southeast-2"
 environment      = "nonprod"
-environment_code = "d"
+environment_code = "t"
 
 # Route53 Configuration for automatic certificate creation
 route53_public_hosted_zone_id          = "Z066215033CVC32B5C980"
@@ -16,7 +16,11 @@ desired_count  = 1
 image_version  = "v1"
 
 # Opensearch
-instance_count = 1
+domain_name = "calvary"
+engine_version = "OpenSearch_3.5"
+instance_type = "r6g.large.search"
+ebs_volume_size = "100"
+# master_user_arn = ""
 
 
 albs = {
