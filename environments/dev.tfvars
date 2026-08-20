@@ -22,7 +22,6 @@ instance_type = "r6g.large.search"
 ebs_volume_size = "100"
 # master_user_arn = ""
 
-
 albs = {
   fe-alb = {
     scheme                           = "internal"
@@ -358,5 +357,20 @@ cda_ecs_services = {
   }
   chat-be = {
     container_port      = 80
+  }
+}
+
+lambdas = {
+  "cda-sharepoint-document-analyzer" = {
+    version = "v0.1"
+    runtime = "python3.14"
+    handler = "lambda_function.lambda_handler"
+    description = "Sharepoint Document Analyzer""
+  }
+  "post_sales_force_appointment" = {
+    version = "v0.1"
+    runtime = "dotnet8"
+    handler = "TestLambda::TestLambda.Function::FunctionHandler"
+    description = "Post Sales Force Appointment"
   }
 }

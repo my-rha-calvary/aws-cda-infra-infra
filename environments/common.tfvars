@@ -5,7 +5,7 @@ component        = "poc"
 application_name = "Digital Assistant POC"
 
 # Tagging
-cost_centre    = "J1172"
+cost_centre    = "JP556"
 slo            = "critical"
 tier           = "app"
 application_id = "Digital Assistant"

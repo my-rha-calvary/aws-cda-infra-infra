@@ -1,8 +1,9 @@
 # Opensearch
 module "opensearch" {
-  source = "git::git@github.com:calvarycare/aws-tofu-module-opensearch.git?ref=feat/disable_master_user"
+  source = "git::git@github.com:calvarycare/aws-tofu-module-opensearch.git?ref=v1.2.0"
 
   domain_name = var.domain_name
+  environment_code = var.environment_code
   environment = format("%s-%s", var.environment_code, var.environment) # to differentiate sit and dev
   engine_version = var.engine_version
   instance_type = var.instance_type

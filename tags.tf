@@ -1,6 +1,6 @@
 # Tags for security resources (IAM, KMS, Security Groups) - using workload provider
 module "standard_tags_security" {
-  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.0.12"
+  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.1.1"
 
 
   resource_type        = "security"
@@ -26,7 +26,7 @@ module "standard_tags_security" {
 
 # Tags for Storage resources (Storage)
 module "standard_tags_storage" {
-  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.0.12"
+  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.1.1"
 
 
   resource_type        = "storage"
@@ -76,7 +76,7 @@ module "standard_tags_storage" {
 
 # Tags for network resources
 module "standard_tags_network" {
-  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.0.12"
+  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.1.1"
 
 
   resource_type        = "network"
@@ -102,7 +102,7 @@ module "standard_tags_network" {
 
 # Tags for network resources (ALB, Security Groups) - using networkedge provider
 module "standard_tags_network_networkedge" {
-  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.0.12"
+  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.1.1"
   providers = {
     aws = aws.networkedge
   }
@@ -130,7 +130,7 @@ module "standard_tags_network_networkedge" {
 
 # Tags for security resources (Security Groups) - using networkedge provider
 module "standard_tags_security_networkedge" {
-  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.0.12"
+  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.1.1"
   providers = {
     aws = aws.networkedge
   }
@@ -158,7 +158,7 @@ module "standard_tags_security_networkedge" {
 
 # Tags for security resources (IAM, KMS, Security Groups) - using workload provider
 module "standard_tags_containers" {
-  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.1.0"
+  source = "git::git@github.com:calvarycare/aws-tofu-module-tag.git?ref=v1.1.1"
 
 
   resource_type        = "containers"

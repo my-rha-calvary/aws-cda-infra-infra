@@ -120,7 +120,7 @@ variable "albs" {
 variable "cost_centre" {
   description = "Cost centre for billing"
   type        = string
-  default     = "J1165"
+  default     = "JP556"
 }
 
 variable "application_name" {
@@ -572,4 +572,15 @@ variable "ebs_volume_size" {
   description = "Size of EBS volumes attached to data nodes (in GiB)."
   type        = number
   default     = 100
+}
+
+variable lambdas {
+  type = map(object({
+    version = string
+    runtime = string
+    handler = string
+    description = string
+    vpc_subnet_ids = optional(list(string), null)
+    vpc_security_ids = optional(list(string), null)
+  }))
 }
